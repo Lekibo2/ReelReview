@@ -76,7 +76,7 @@ für hohe Rate-Limits. Die erste Nutzung lädt das Modell herunter (bis zu ~270 
 
 ## Eigenes Sentiment-Modell
 
-Das mit `zusatz/sentiment texte/good.txt` und `bad.txt` trainierte Modell liegt in
+Das mit `good.txt` und `bad.txt` trainierte Modell liegt in
 `models/reelreview_sentiment.h5`. Der Schalter oben auf der Website wechselt zwischen
 diesem Modell und dem vortrainierten Hugging Face-Modell. Zum erneuten Trainieren:
 
