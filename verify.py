@@ -18,7 +18,7 @@ import os
 import ast
 import re
 
-repo = "/home/lekibo/Documents/Informatik/ReelReview/Repo"
+repo = os.path.dirname(os.path.abspath(__file__))
 errors = []
 
 

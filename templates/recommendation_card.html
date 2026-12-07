@@ -1,0 +1,17 @@
+<article class="recommendation-card">
+  <a class="recommendation-poster-link" href="{{ tmdb_url }}" target="_blank" rel="noopener">
+    {% if poster_url %}
+      <img class="recommendation-poster" src="{{ poster_url }}" alt="Filmplakat: {{ title }}" loading="lazy">
+    {% else %}
+      <div class="recommendation-poster recommendation-poster-empty" aria-label="Kein Filmplakat verfügbar">
+        <span>ReelReview</span>
+      </div>
+    {% endif %}
+  </a>
+  <div class="recommendation-details">
+    <span class="recommendation-number" aria-hidden="true">{{ year }}</span>
+    <h3 class="recommendation-title"><a href="{{ tmdb_url }}" target="_blank" rel="noopener">{{ title }}</a></h3>
+    <p class="recommendation-meta">{{ year }} <span aria-hidden="true">·</span> ★ {{ rating }}/10</p>
+    <a class="recommendation-link" href="{{ tmdb_url }}" target="_blank" rel="noopener">Details anzeigen <span aria-hidden="true">↗</span></a>
+  </div>
+</article>

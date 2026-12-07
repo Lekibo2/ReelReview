@@ -10,6 +10,7 @@ import os
 import streamlit as st
 import torch
 import jinja2
+from sentiment_model import H5SentimentModel
 
 # ---------------------------------------------------------------------------
 # Pfade (nur im lokalen Dev-Kontext, nicht für Deployment)
@@ -40,6 +41,7 @@ REVIEW_MAX_CHARS = 1600
 
 # Maximale Anzahl an Reviews, die analysiert werden
 MAX_REVIEWS = 10
+H5_SENTIMENT_MODEL = os.path.join(REPO_DIR, "models", "reelreview_sentiment.h5")
 
 
 # ---------------------------------------------------------------------------
@@ -47,24 +49,38 @@ MAX_REVIEWS = 10
 # ---------------------------------------------------------------------------
 @st.cache_resource
 def load_sentiment_model():
-    """Lade das Sentiment-Modell beim ersten Aufruf in den Arbeitsspeicher.
-
-    Die Lade-Nachricht wird nur beim wirklich ersten Aufruf gezeigt. Da
-    st.cache_resource den Funktionsrumpf nach dem ersten Aufruf nicht
-    wiederholt, genuegt ein einmaliger Hinweis; zusatzlich pruefen wir
-    st.session_state als Fallback gegen wiederholte Anzeige.
-    """
-    import torch
-    if not st.session_state.get("sentiment_model_loaded", False):
-        st.info("Sentiment-Modell wird geladen (erst einmalige Ladezeit, ~270 MB)...")
-        st.session_state.sentiment_model_loaded = True
-
+    """Lade das Sentiment-Modell beim ersten Aufruf in den Arbeitsspeicher."""
     from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
     tokenizer = AutoTokenizer.from_pretrained(SENTIMENT_MODEL)
     model = AutoModelForSequenceClassification.from_pretrained(SENTIMENT_MODEL)
     model.eval()
     return tokenizer, model
+
+
+@st.cache_resource
+def load_h5_sentiment_model(model_path: str):
+    """Load the locally trained HDF5 sentiment classifier once."""
+    return H5SentimentModel(model_path)
+
+
+def predict_sentiment(texts: list[str]) -> list[dict]:
+    """Predict review sentiment with the model currently selected in the UI."""
+    if st.session_state.get("use_custom_sentiment_model", False):
+        return load_h5_sentiment_model(H5_SENTIMENT_MODEL).predict(texts)
+
+    tokenizer, model = load_sentiment_model()
+    inputs = tokenizer(texts, padding=True, truncation=True, max_length=512, return_tensors="pt")
+    with torch.no_grad():
+        logits = model(**inputs).logits
+    pred_ids = torch.argmax(logits, dim=-1)
+    probabilities = torch.softmax(logits, dim=-1)
+    results = []
+    for index, pred_id in enumerate(pred_ids):
+        label = model.config.id2label[int(pred_id.item())]
+        score = float(probabilities[index][pred_id].item())
+        results.append({"label": label, "score": round(score, 4)})
+    return results
 
 
 # ---------------------------------------------------------------------------
@@ -75,14 +91,7 @@ def analyze_sentiment(text: str) -> dict:
     if not text.strip():
         return {"label": "UNKNOWN", "score": 0.5}
     try:
-        tokenizer, model = load_sentiment_model()
-        inputs = tokenizer(text, truncation=True, max_length=512, return_tensors="pt")
-        with torch.no_grad():
-            logits = model(**inputs).logits
-        pred = int(torch.argmax(logits, dim=-1).item())
-        label = model.config.id2label[pred]
-        score = float(torch.softmax(logits, dim=-1)[0][pred].item())
-        return {"label": label, "score": round(score, 4)}
+        return predict_sentiment([text])[0]
     except Exception as e:
         st.warning(f"Analyse fehlgeschlagen: {e}")
         return {"label": "ERROR", "score": 0.0}
@@ -93,18 +102,7 @@ def batch_sentiment(texts: list) -> list:
     if not texts:
         return []
     try:
-        tokenizer, model = load_sentiment_model()
-        inputs = tokenizer(texts, padding=True, truncation=True, max_length=512, return_tensors="pt")
-        with torch.no_grad():
-            logits = model(**inputs).logits
-        pred_ids = torch.argmax(logits, dim=-1)
-        probs = torch.softmax(logits, dim=-1)
-        results = []
-        for i, pid in enumerate(pred_ids):
-            label = model.config.id2label[int(pid.item())]
-            score = float(probs[i][pid].item())
-            results.append({"label": label, "score": round(score, 4)})
-        return results
+        return predict_sentiment(texts)
     except Exception as e:
         st.warning(f"Batch-Analyse fehlgeschlagen: {e}")
         return [{"label": "ERROR", "score": 0.0}] * len(texts)
@@ -112,7 +110,12 @@ def batch_sentiment(texts: list) -> list:
 
 def summarize_sentiment(reviews: list) -> dict:
     """Fuehrt eine Sentiment-Analyse auf einer Liste von Reviews durch und
-    gibt ein Aggregat zurueck."""
+    gibt ein Aggregat zurueck.
+
+    Die Aggregation enthaelt stets alle noetigen Schluessel (positive,
+    negative, neutral, unknown, error), damit die Jinja2-Templates
+    stets einen vollstaendigen Kontext erhalten.
+    """
     texts = [r.get("content", "") for r in reviews if (r.get("content") or "").strip()]
     if not texts:
         return {
@@ -122,6 +125,7 @@ def summarize_sentiment(reviews: list) -> dict:
     analysis = batch_sentiment(texts)
     positive = sum(1 for a in analysis if a["label"] == "POSITIVE")
     negative = sum(1 for a in analysis if a["label"] == "NEGATIVE")
+    neutral = sum(1 for a in analysis if a["label"] == "NEUTRAL")
     unknown = sum(1 for a in analysis if a["label"] == "UNKNOWN")
     error = sum(1 for a in analysis if a["label"] == "ERROR")
     total = len(analysis)
@@ -129,11 +133,12 @@ def summarize_sentiment(reviews: list) -> dict:
     return {
         "positive": positive,
         "negative": negative,
+        "neutral": neutral,
         "unknown": unknown,
         "error": error,
         "total": total,
         "avg_score": round(avg_score, 4),
-        "sentiment": f"{positive} positiv, {negative} negativ, {unknown} unklar, {error} fehlerhaft",
+        "sentiment": f"{positive} positiv, {negative} negativ, {neutral} neutral, {unknown} unklar, {error} fehlerhaft",
     }
 
 
@@ -237,7 +242,7 @@ def inject_css() -> None:
     try:
         with open(css_path, "r", encoding="utf-8") as f:
             css = f.read()
-        st.markdown(f"<style>{css}</style>", unsafe_allow_html=True)
+        st.html(f"<style>{css}</style>")
     except FileNotFoundError:
         st.error(f"CSS-Datei nicht gefunden: {css_path}")
 
@@ -277,7 +282,7 @@ def render_movie_overview(movie: dict, path_status: str = None) -> str:
         pos = neg = neutral = unknown = err = 0
 
     # Normalisieren auf 1..10, 1 Dezimalstelle (deutsche Schreibweise)
-    sentiment_score_10 = normalize_sentiment_to_10(1.0 + avg_score * 9.0)
+    sentiment_score_10 = normalize_sentiment_to_10(avg_score)
 
     critic_10 = format_german_decimal(movie.get("vote_average", 0.0)) if movie.get("vote_average") else "—"
 
@@ -290,7 +295,6 @@ def render_movie_overview(movie: dict, path_status: str = None) -> str:
         "genres": [g.get("name") for g in movie.get("genres", [])] or ["—"],
         "poster_url": poster_url,
         "tmdb_url": f"{TMDB_MOVIE_URL}{movie.get('id')}",
-        "score_1_label": "Sentiment-Score",
         "score_1": sentiment_score_10,
         "path_status": path_status,
         "total_reviews": len(reviews_with_text),
@@ -306,29 +310,25 @@ def render_movie_overview(movie: dict, path_status: str = None) -> str:
 # ---------------------------------------------------------------------------
 # UI-Komponenten
 # ---------------------------------------------------------------------------
-def render_logo():
-    """Bildet das Logo als geschwungenen Text mit modernem Design."""
-    st.markdown(
-        '<div style="text-align:center; margin-bottom:8px;">'
-        '<span style="'
-        'background:linear-gradient(90deg, #FF6B6B, #F5A623, #FF6B6B); '
-        'color:#fff; '
-        'font-size:30px; font-weight:bold; '
-        'padding:10px 30px; '
-        'border-radius:16px; '
-        'box-shadow:0 6px 16px rgba(245,166,35,0.35), 0 2px 6px rgba(0,0,0,0.15); '
-        'letter-spacing:0.4px; '
-        'font-family: "Inter", "Helvetica Neue", Arial, sans-serif;'
-        '>'
-        'ReelReview'
-        '</span>'
-        '</div>'
-        '<div style="font-size:13px; color:#888; margin-top:8px; '
-        'font-family: "Inter", "Helvetica Neue", Arial, sans-serif;">'
-        'Film-Meinungen & Sentiment-Analyse'
-        '</div>',
-        unsafe_allow_html=True
+def render_logo(show_tagline: bool = True):
+    """Render the masthead and optionally show its home-page tagline."""
+    st.image(
+        os.path.join(STATIC_DIR, "film-reel.svg"),
+        width=228,
     )
+    tagline = '<div class="masthead-tagline">Film-Meinungen &amp; Sentiment-Analyse</div>' if show_tagline else ""
+    st.html(
+        '<div class="masthead">'
+        '<div class="masthead-logo">ReelReview</div>'
+        + tagline
+        + '</div>'
+    )
+
+
+def return_home():
+    """Clear the selected film and search query to return to the start page."""
+    st.session_state.pop("selected_movie", None)
+    st.session_state["film_suche"] = ""
 
 
 def search_movie():
@@ -416,13 +416,13 @@ def display_movie_overview(movie: dict):
         pos = neg = unknown = error = neutral = 0
 
     # Normalisiere Sentiment auf 1..10
-    sentiment_score_10 = normalize_sentiment_to_10(1.0 + avg_score * 9.0)
+    sentiment_score_10 = normalize_sentiment_to_10(avg_score)
 
     # --- 1. Film-Detail-Karte (Jinja2) ---
     # Das Template bindet score_1 (Sentiment-Score) und score_2 (Kritiker-Bewertung)
     # sowie den Beschreibungsblock und die Metadaten.
     html = render_movie_overview(movie, path_status=None)
-    st.markdown(html, unsafe_allow_html=True)
+    st.html(html)
 
     # --- 2. Reviews / Sentiment-Analyse (Jinja2) ---
     # Nur die Reviews mit echtem Textinhalt werden analysiert.
@@ -457,26 +457,30 @@ def display_movie_overview(movie: dict):
 
         # Rendert den Reviews-Block als eigenes Template
         t = _get_template_env().get_template("reviews_section.html")
-        st.markdown(t.render(**review_ctx), unsafe_allow_html=True)
+        st.html(t.render(**review_ctx))
     else:
         st.info("Keine Reviews mit Text fuer diesen Film gefunden "
                 "(Der Film hat sehr wenige Reviews oder diese enthalten keinen "
                 "auszuwertenden Text).")
 
 
-def display_home():
-    """Erster Seiten-Start: Logo, Suchleiste + zufällige Empfehlungen."""
-    render_logo()
-    st.title("Film-Übersicht & Meinungen")
-    st.write("Suche nach einem Film, um die Meinungen der Top-Reviews zu analysieren.")
+def display_home(show_intro: bool = True):
+    """Show the introduction and recommendations on the start page only."""
+    selected_movie = st.session_state.get("selected_movie")
+    if selected_movie:
+        display_movie_overview(selected_movie)
+        return
+
+    if show_intro:
+        st.title("Film-Übersicht & Meinungen")
+        st.write("Suche nach einem Film, um die Meinungen der Top-Reviews zu analysieren.")
 
     st.markdown("---")
     selected = search_movie()
 
     if selected:
-        st.markdown("---")
-        with st.spinner("Film wird analysiert..."):
-            display_movie_overview(selected)
+        st.session_state["selected_movie"] = selected
+        st.rerun()
     else:
         # Startseite mit Empfehlungen
         # Section heading for recommendations (styled via CSS, no inline HTML)
@@ -488,28 +492,18 @@ def display_home():
             movies = get_random_movies(6)
 
         if movies:
-            cols = st.columns(3)
-            for idx, m in enumerate(movies):
-                with cols[idx % 3]:
-                    poster = m.get("poster_path")
-                    title = m.get("title", "Unbekannt")
-                    year = m.get("release_date", "")[:4]
-                    rating = m.get("vote_average", 0)
-
-                    st.subheader(f"{title} ({year})")
-                    st.caption(f"{year} | {rating:.1f}/10")
-
-                    if poster:
-                        try:
-                            st.image(f"{TMDB_IMAGE_BASE}{poster}", width=180)
-                        except Exception:
-                            pass
-
-                    st.page_link(
-                        f"{TMDB_MOVIE_URL}{m.get('id')}",
-                        label="Details anzeigen",
-                        width=180
-                    )
+            template = _get_template_env().get_template("recommendation_card.html")
+            cards = []
+            for movie in movies:
+                poster = movie.get("poster_path")
+                cards.append(template.render(
+                    title=movie.get("title", "Unbekannt"),
+                    year=movie.get("release_date", "")[:4],
+                    rating=format_german_decimal(movie.get("vote_average") or 0),
+                    poster_url=f"{TMDB_IMAGE_BASE}{poster}" if poster else "",
+                    tmdb_url=f"{TMDB_MOVIE_URL}{movie.get('id')}",
+                ))
+            st.html('<div class="recommendation-grid">' + "".join(cards) + "</div>")
         else:
             st.info("Keine Empfehlungen verfügbar.")
 
@@ -526,8 +520,19 @@ def main():
     # CSS einbinden
     inject_css()
 
-    # Startseite
-    display_home()
+    has_selected_movie = bool(st.session_state.get("selected_movie"))
+    show_intro = not has_selected_movie and not st.session_state.get("film_suche", "").strip()
+    navigation, settings = st.columns([5, 2])
+    if not show_intro:
+        navigation.button("← Startseite", on_click=return_home)
+    settings.toggle(
+        "Eigenes H5-Modell",
+        key="use_custom_sentiment_model",
+        help="Aus: DistilBERT. Ein: das mit good.txt und bad.txt trainierte Modell.",
+    )
+
+    render_logo(show_tagline=show_intro)
+    display_home(show_intro=show_intro)
 
 
 if __name__ == "__main__":

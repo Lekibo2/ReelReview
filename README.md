@@ -73,3 +73,16 @@ für hohe Rate-Limits. Die erste Nutzung lädt das Modell herunter (bis zu ~270 
   initial geladen werden müssen.
 - Verwende den `TMDB_API_KEY` als Umgebungsvariable oder in `.streamlit/secrets.toml`.
 - Reviews werden maximal 10 Stück für die Sentiment-Analyse heruntergeladen und analysiert.
+
+## Eigenes Sentiment-Modell
+
+Das mit `zusatz/sentiment texte/good.txt` und `bad.txt` trainierte Modell liegt in
+`models/reelreview_sentiment.h5`. Der Schalter oben auf der Website wechselt zwischen
+diesem Modell und dem vortrainierten Hugging Face-Modell. Zum erneuten Trainieren:
+
+```bash
+python tools/train_sentiment_model.py
+```
+
+Der Trainingssatz ist klein; die Ergebnisse des eigenen Modells sind daher als
+experimentelle Einschätzungen zu verstehen.

@@ -2,6 +2,7 @@
      ReelReview — Movie Overview Template
      Layout: [ LEFT cover (with scores top-right) | film meta ]
      Then: description + extra info (rendered below the card)
+     Inline TMDB formatting is preserved; st.html sanitizes rendered markup.
      ========================================================================== -->
 
 <div class="movie-card">
@@ -9,7 +10,11 @@
   <!-- LEFT column: cover + top-right scores -->
   <div class="movie-card-poster">
     <div class="movie-card-poster-frame">
-      <img alt="{{ title }}" src="{{ poster_url }}">
+      {% if poster_url %}
+        <img alt="{{ title }}" src="{{ poster_url }}">
+      {% else %}
+        <div class="movie-poster-empty" aria-label="Kein Filmplakat verfügbar">ReelReview</div>
+      {% endif %}
     </div>
 
     <!-- Score chips, top-right of the poster -->
@@ -49,7 +54,7 @@
 
     <!-- Description / overview -->
     <div class="movie-card-overview">
-      <p class="lede">{{ overview }}</p>
+      <p class="lede">{{ overview | safe }}</p>
       <p class="movie-card-genres">
         {% for g in genres %}
           <span class="movie-card-genre">{{ g }}</span>

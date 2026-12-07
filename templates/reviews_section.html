@@ -1,3 +1,8 @@
+<!-- ==========================================================================
+     ReelReview — Reviews Section Template
+     Review formatting is retained; Streamlit sanitizes HTML before display.
+     ========================================================================== -->
+
 <div class="reviews-block">
 
   <p class="review-total">Analysierte Reviews: {{ total_reviews }}</p>
@@ -16,7 +21,7 @@
     {% for d in details %}
     <div class="review-item">
       <div class="review-author">{{ d.author }}</div>
-      <div class="review-text">{{ d.content }}</div>
+      <div class="review-text">{{ d.content | safe }}</div>
       <div class="review-sentiment">
         <span class="dot {{ d.label | lower }}"></span>
         {{ d.label }} ({{ d.score }})
