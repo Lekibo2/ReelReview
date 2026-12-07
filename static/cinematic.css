@@ -1249,3 +1249,199 @@ hr { border-color: var(--line-bright) !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* ==========================================================================
+   18. Refined landing experience
+   ========================================================================== */
+.main > .block-container {
+  position: relative;
+}
+
+.main > .block-container::before {
+  position: absolute;
+  top: -120px;
+  left: 8%;
+  width: 460px;
+  height: 240px;
+  content: "";
+  background: radial-gradient(ellipse, rgba(215, 172, 117, .09), transparent 68%);
+  pointer-events: none;
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) {
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) [data-testid="stButton"] button {
+  min-height: 38px;
+  padding: 0 15px;
+  border-color: transparent;
+  color: var(--ink-dim);
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) [data-testid="stButton"] button:hover {
+  color: var(--bg);
+}
+
+.hero-copy {
+  max-width: 820px;
+  margin: clamp(28px, 7vw, 78px) auto 42px;
+  text-align: center;
+}
+
+.hero-copy .eyebrow,
+.search-intro .eyebrow {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--gold);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+}
+
+.hero-copy h1 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(42px, 7vw, 82px);
+  font-weight: 500;
+  letter-spacing: -.055em;
+  line-height: .98;
+}
+
+.hero-copy h1 em {
+  color: var(--gold);
+  font-style: italic;
+}
+
+.hero-copy p {
+  max-width: 510px;
+  margin: 24px auto 0;
+  color: var(--ink-dim);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.search-intro {
+  max-width: 680px;
+  margin: 0 auto 12px;
+  padding: 22px 24px 0;
+  text-align: left;
+}
+
+.search-intro strong,
+.search-intro > span:last-child {
+  display: block;
+}
+
+.search-intro strong {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(22px, 3vw, 31px);
+  font-weight: 500;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+
+.search-intro > span:last-child {
+  margin-top: 7px;
+  color: var(--ink-dim);
+  font-size: 13px;
+}
+
+.stApp [data-testid="stTextInput"] {
+  max-width: 680px;
+  margin: 0 auto 38px;
+  padding: 5px;
+  background: var(--bg-raised);
+  border: 1px solid var(--line-bright);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .2);
+}
+
+.stApp [data-testid="stTextInput"] input {
+  min-height: 54px;
+  border: 1px solid transparent;
+  background: var(--bg-card);
+}
+
+.stApp [data-testid="stTextInput"]:focus-within {
+  border-color: var(--gold-deep);
+  box-shadow: 0 0 0 3px var(--glow-gold), 0 14px 34px rgba(0, 0, 0, .2);
+}
+
+.section-title-main {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(26px, 3.3vw, 38px);
+  font-weight: 500;
+  letter-spacing: -.04em;
+}
+
+.search-result-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-top: 4px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.4vw, 28px);
+  line-height: 1.2;
+}
+
+.result-index {
+  color: var(--gold);
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: .12em;
+}
+
+.result-year {
+  color: var(--ink-faint);
+  font-family: var(--sans);
+  font-size: 12px;
+}
+
+.stApp [data-testid="stPageLink"] a {
+  min-height: 34px;
+  margin-top: 8px;
+  padding: 0 13px;
+  font-size: 12px;
+}
+
+.stApp [data-testid="stVerticalBlock"] hr {
+  margin: 16px 0;
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stSelectbox"]) > div:nth-child(2) {
+  margin-top: 12px;
+  padding: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--line-bright);
+  box-shadow: var(--shadow-card);
+}
+
+.selection-panel-label {
+  margin: 0 0 9px;
+  color: var(--gold);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 700px) {
+  .hero-copy { margin-top: 34px; margin-bottom: 28px; }
+  .hero-copy p { font-size: 14px; }
+  .search-intro { padding: 14px 8px 0; }
+  .stApp [data-testid="stTextInput"] { margin-bottom: 28px; }
+  .search-result-title { gap: 8px; font-size: 21px; }
+  .stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) { padding: 8px 0; }
+}

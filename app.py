@@ -7,6 +7,7 @@ bereitstellt.
 """
 
 import os
+from html import escape
 import streamlit as st
 import torch
 import jinja2
@@ -333,9 +334,15 @@ def return_home():
 
 def search_movie():
     """Haupt-Suchinteraktion im Layout."""
+    st.markdown(
+        '<div class="search-intro"><span class="eyebrow">Filmarchiv</span>'
+        '<strong>Welchen Film möchtest du entdecken?</strong>'
+        '<span>Durchsuche TMDB und lies, wie das Publikum denkt.</span></div>',
+        unsafe_allow_html=True,
+    )
     query = st.text_input(
         "Film suchen",
-        placeholder="z.B. Inception, The Matrix, Interstellar...",
+        placeholder="Titel eingeben, z. B. Inception oder Interstellar",
         label_visibility="collapsed",
         key="film_suche",
     )
@@ -343,9 +350,9 @@ def search_movie():
         with st.spinner("Film wird gesucht..."):
             results = search_movies(query.strip())
         if results:
-            # Section heading for results (styled via CSS, no inline HTML)
             st.markdown(
-                '<div class="section-title"><span class="eyebrow">Ergebnisse</span></div>',
+                '<div class="section-title"><span class="eyebrow">Deine Suche</span>'
+                '<span class="section-title-main">Passende Filme</span></div>',
                 unsafe_allow_html=True
             )
             col1, col2 = st.columns([3, 1])
@@ -355,18 +362,22 @@ def search_movie():
                     title = m.get("title", "Unbekannt")
                     year = m.get("release_date", "Unbekannt")[:4]
                     overview = m.get("overview", "")
-                    st.subheader(f"{title} ({year})")
+                    st.markdown(
+                        f'<div class="search-result-title"><span class="result-index">0{i + 1}</span>'
+                        f'<span>{escape(title)}</span><span class="result-year">{escape(year)}</span></div>',
+                        unsafe_allow_html=True,
+                    )
                     if overview:
                         st.caption(overview[:220] + "..." if len(overview) > 220 else overview)
                     st.page_link(
                         f"{TMDB_MOVIE_URL}{movie_id}",
-                        label="→ TMDB-Seite des Films anzeigen",
-                        width=260
+                        label="TMDB-Seite öffnen ↗",
+                        width="content"
                     )
                     st.divider()
             with col2:
                 st.markdown(
-                    '<div class="section-action-label">Auswahl:</div>',
+                    '<div class="selection-panel-label">Analyse starten</div>',
                     unsafe_allow_html=True
                 )
                 selected = st.selectbox(
@@ -472,10 +483,13 @@ def display_home(show_intro: bool = True):
         return
 
     if show_intro:
-        st.title("Film-Übersicht & Meinungen")
-        st.write("Suche nach einem Film, um die Meinungen der Top-Reviews zu analysieren.")
-
-    st.markdown("---")
+        st.markdown(
+            '<section class="hero-copy"><span class="eyebrow">Dein Filmkompass</span>'
+            '<h1>Filme fühlen.<br><em>Meinungen verstehen.</em></h1>'
+            '<p>Entdecke Filme, die dich interessieren, und erfahre, wie das Publikum wirklich über sie denkt.</p>'
+            '</section>',
+            unsafe_allow_html=True,
+        )
     selected = search_movie()
 
     if selected:
@@ -485,7 +499,8 @@ def display_home(show_intro: bool = True):
         # Startseite mit Empfehlungen
         # Section heading for recommendations (styled via CSS, no inline HTML)
         st.markdown(
-            '<div class="section-title"><span class="eyebrow">Empfohlene Filme</span></div>',
+            '<div class="section-title"><span class="eyebrow">Für dich kuratiert</span>'
+            '<span class="section-title-main">Heute im Rampenlicht</span></div>',
             unsafe_allow_html=True
         )
         with st.spinner("Lade zufällige Filme..."):
