@@ -165,6 +165,11 @@ def format_german_decimal(value: float) -> str:
     return f"{value:.1f}".replace(".", ",")
 
 
+def score_percent(value: float) -> int:
+    """Convert a 0..10 score into a bounded percentage for visual meters."""
+    return max(0, min(100, round(float(value or 0) * 10)))
+
+
 # ---------------------------------------------------------------------------
 # API-Helfer
 # ---------------------------------------------------------------------------
@@ -285,7 +290,8 @@ def render_movie_overview(movie: dict, path_status: str = None) -> str:
     # Normalisieren auf 1..10, 1 Dezimalstelle (deutsche Schreibweise)
     sentiment_score_10 = normalize_sentiment_to_10(avg_score)
 
-    critic_10 = format_german_decimal(movie.get("vote_average", 0.0)) if movie.get("vote_average") else "—"
+    critic_value = float(movie.get("vote_average") or 0.0)
+    critic_10 = format_german_decimal(critic_value) if critic_value else "—"
 
     context = {
         "title": movie.get("title", "Unbekannt"),
@@ -297,6 +303,8 @@ def render_movie_overview(movie: dict, path_status: str = None) -> str:
         "poster_url": poster_url,
         "tmdb_url": f"{TMDB_MOVIE_URL}{movie.get('id')}",
         "score_1": sentiment_score_10,
+        "score_1_percent": score_percent(float(sentiment_score_10.replace(",", "."))),
+        "critic_percent": score_percent(critic_value),
         "path_status": path_status,
         "total_reviews": len(reviews_with_text),
         "positive": pos,
@@ -362,19 +370,24 @@ def search_movie():
                     title = m.get("title", "Unbekannt")
                     year = m.get("release_date", "Unbekannt")[:4]
                     overview = m.get("overview", "")
-                    st.markdown(
-                        f'<div class="search-result-title"><span class="result-index">0{i + 1}</span>'
-                        f'<span>{escape(title)}</span><span class="result-year">{escape(year)}</span></div>',
-                        unsafe_allow_html=True,
+                    result_poster = m.get("poster_path")
+                    result_poster_url = f"{TMDB_IMAGE_BASE}{result_poster}" if result_poster else ""
+                    result_image = (
+                        f'<img src="{escape(result_poster_url)}" alt="Filmplakat: {escape(title)}">'
+                        if result_poster_url
+                        else '<div class="search-result-poster-empty">RR</div>'
                     )
-                    if overview:
-                        st.caption(overview[:220] + "..." if len(overview) > 220 else overview)
-                    st.page_link(
-                        f"{TMDB_MOVIE_URL}{movie_id}",
-                        label="TMDB-Seite öffnen ↗",
-                        width="content"
+                    synopsis = overview[:220] + "..." if len(overview) > 220 else overview
+                    st.html(
+                        f'<article class="search-result-card">'
+                        f'<div class="search-result-poster">{result_image}</div>'
+                        f'<div class="search-result-content">'
+                        f'<div class="search-result-kicker"><span>0{i + 1}</span><span>{escape(year)}</span></div>'
+                        f'<h3>{escape(title)}</h3>'
+                        f'<p>{escape(synopsis or "Keine Beschreibung verfügbar.")}</p>'
+                        f'<a href="{escape(TMDB_MOVIE_URL + str(movie_id))}" target="_blank" rel="noopener">TMDB-Seite öffnen <span>↗</span></a>'
+                        f'</div></article>'
                     )
-                    st.divider()
             with col2:
                 st.markdown(
                     '<div class="selection-panel-label">Analyse starten</div>',
@@ -445,11 +458,22 @@ def display_movie_overview(movie: dict):
             if len(content) > REVIEW_MAX_CHARS:
                 content = content[:REVIEW_MAX_CHARS].rsplit(" ", 1)[0] + "..."
             res = analyze_sentiment(content)
+            label_map = {
+                "POSITIVE": ("Positiv", "pos"),
+                "NEGATIVE": ("Negativ", "neg"),
+                "NEUTRAL": ("Neutral", "neutral"),
+                "UNKNOWN": ("Unklar", "unk"),
+                "ERROR": ("Fehler", "err"),
+            }
+            label_de, label_class = label_map.get(res["label"], ("Unklar", "unk"))
             details.append({
                 "author": r.get("author", "Unknown"),
                 "content": content,
-                "label": res["label"],
+                "label": label_de,
+                "label_class": label_class,
                 "score": res["score"],
+                "score_display": f"{res['score'] * 100:.0f}%",
+                "score_percent": round(res["score"] * 100),
             })
 
         # Aggregat (Gleich wie zuvor: Positiv/Negativ/etc.)

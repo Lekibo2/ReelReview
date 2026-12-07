@@ -5,7 +5,13 @@
 
 <div class="reviews-block">
 
-  <p class="review-total">Analysierte Reviews: {{ total_reviews }}</p>
+  <div class="reviews-heading">
+    <div>
+      <span class="eyebrow">Stimmen aus dem Publikum</span>
+      <h2>Was bleibt hängen?</h2>
+    </div>
+    <p class="review-total">{{ total_reviews }} Reviews analysiert</p>
+  </div>
 
   <div class="metrics">
     <div class="metric-card metric-pos"><div class="metric-label">Positiv</div><div class="metric-value">{{ positive }}</div></div>
@@ -15,18 +21,21 @@
     <div class="metric-card"><div class="metric-label">Fehler</div><div class="metric-value">{{ error }}</div></div>
   </div>
 
-  <p class="section-action-label">Einzel Reviews</p>
+  <div class="review-list-heading"><span>Einzelne Stimmen</span><span>Modell-Sicherheit</span></div>
 
   <div class="review-list">
     {% for d in details %}
-    <div class="review-item">
-      <div class="review-author">{{ d.author }}</div>
-      <div class="review-text">{{ d.content | safe }}</div>
-      <div class="review-sentiment">
-        <span class="dot {{ d.label | lower }}"></span>
-        {{ d.label }} ({{ d.score }})
+    <article class="review-item">
+      <div class="review-topline">
+        <div class="review-author"><span class="review-avatar">{{ d.author[:1] }}</span>{{ d.author }}</div>
+        <div class="review-sentiment"><span class="dot {{ d.label_class }}"></span>{{ d.label }}</div>
       </div>
-    </div>
+      <div class="review-text">{{ d.content }}</div>
+      <div class="review-sentiment">
+        <span class="confidence-label">{{ d.score_display }} Sicherheit</span>
+        <span class="confidence-track"><span style="width: {{ d.score_percent }}%"></span></span>
+      </div>
+    </article>
     {% endfor %}
   </div>
 
