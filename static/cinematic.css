@@ -1777,3 +1777,23 @@ hr { border-color: var(--line-bright) !important; }
   }
   .stApp [data-testid="stHorizontalBlock"]:has([data-testid="stCheckbox"]) [data-testid="stCheckbox"] { padding: 0 8px; }
 }
+
+/* Keep the control row in normal flow so it never crosses the brand divider. */
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]),
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stCheckbox"]) {
+  min-height: 44px;
+  margin: 0 0 26px;
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line-bright);
+  background: transparent;
+}
+
+@media (max-width: 700px) {
+  .stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]),
+  .stApp [data-testid="stHorizontalBlock"]:has([data-testid="stCheckbox"]) {
+    min-height: 38px;
+    margin: 0 0 18px;
+    padding: 0 0 8px;
+  }
+}
