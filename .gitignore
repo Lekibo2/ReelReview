@@ -1,3 +1,6 @@
+# Project metadata and local agent state
+.agents/
+
 # Python bytecode and caches
 __pycache__/
 *.py[cod]
