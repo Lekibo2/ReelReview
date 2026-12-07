@@ -1594,3 +1594,133 @@ hr { border-color: var(--line-bright) !important; }
 @media (prefers-reduced-motion: reduce) {
   .recommendation-card, .search-result-card, .review-item, .score-track span, .confidence-track span { animation: none; }
 }
+
+/* ==========================================================================
+   20. Brand lockup and product controls
+   ========================================================================== */
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 82px;
+  margin: 0 0 18px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line-bright);
+  text-align: left;
+}
+
+.masthead::before,
+.masthead::after { display: none; }
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.brand-mark {
+  display: grid;
+  width: 92px;
+  height: 42px;
+  place-items: center;
+  overflow: hidden;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), filter .35s ease;
+}
+
+.brand-mark svg { display: block; width: 100%; height: auto; }
+.brand-lockup:hover .brand-mark { transform: translateX(2px) rotate(-2deg); filter: drop-shadow(0 5px 10px rgba(215,172,117,.18)); }
+
+.brand-copy { display: flex; align-items: baseline; gap: 14px; }
+.masthead-logo { margin: 0; font-size: clamp(29px, 3.7vw, 43px); letter-spacing: -.055em; line-height: 1; }
+.masthead-tagline { color: var(--ink-faint); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) {
+  position: relative;
+  min-height: 52px;
+  margin: -70px 0 18px;
+  padding: 7px 0 7px 18px;
+  border: 0;
+  border-left: 1px solid var(--line-bright);
+  background: linear-gradient(90deg, transparent, rgba(29,26,22,.7));
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) > div:first-child {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) [data-testid="stButton"] button {
+  min-height: 34px;
+  padding: 0 13px;
+  color: var(--ink-dim);
+  background: transparent;
+  border: 1px solid var(--line-bright);
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: .04em;
+  transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) [data-testid="stButton"] button:hover {
+  color: var(--bg);
+  background: var(--gold);
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) [data-testid="stToggle"] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 34px;
+  padding: 0 12px;
+  background: rgba(29,26,22,.78);
+  border: 1px solid var(--line-bright);
+  border-radius: 999px;
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) [data-testid="stToggle"] label {
+  gap: 9px;
+  color: var(--ink-dim) !important;
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) [data-testid="stToggle"] [role="switch"] {
+  width: 32px;
+  height: 18px;
+  border: 1px solid var(--line-bright);
+  background: var(--bg);
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) [data-testid="stToggle"] [role="switch"]::after {
+  width: 12px;
+  height: 12px;
+  background: var(--ink-faint);
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) [data-testid="stToggle"] [role="switch"][aria-checked="true"] {
+  background: var(--gold-deep);
+  border-color: var(--gold);
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) [data-testid="stToggle"] [role="switch"][aria-checked="true"]::after {
+  background: var(--ink);
+}
+
+@media (max-width: 700px) {
+  .masthead { min-height: 65px; margin-bottom: 12px; padding: 7px 0; }
+  .brand-lockup { gap: 8px; }
+  .brand-mark { width: 70px; height: 32px; }
+  .brand-copy { display: block; }
+  .masthead-logo { font-size: 29px; }
+  .masthead-tagline { display: none; }
+  .stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) {
+    min-height: 44px;
+    margin: -56px 0 12px;
+    padding: 4px 0 4px 8px;
+  }
+  .stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) [data-testid="stToggle"] { padding: 0 8px; }
+  .stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) [data-testid="stToggle"] label { font-size: 9px; }
+}

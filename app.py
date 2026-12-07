@@ -321,16 +321,17 @@ def render_movie_overview(movie: dict, path_status: str = None) -> str:
 # ---------------------------------------------------------------------------
 def render_logo(show_tagline: bool = True):
     """Render the masthead and optionally show its home-page tagline."""
-    st.image(
-        os.path.join(STATIC_DIR, "film-reel.svg"),
-        width=228,
-    )
+    logo_path = os.path.join(STATIC_DIR, "film-reel.svg")
+    with open(logo_path, "r", encoding="utf-8") as logo_file:
+        logo_svg = logo_file.read()
     tagline = '<div class="masthead-tagline">Film-Meinungen &amp; Sentiment-Analyse</div>' if show_tagline else ""
     st.html(
-        '<div class="masthead">'
-        '<div class="masthead-logo">ReelReview</div>'
+        '<header class="masthead">'
+        '<div class="brand-lockup">'
+        '<div class="brand-mark" aria-hidden="true">' + logo_svg + '</div>'
+        '<div class="brand-copy"><div class="masthead-logo">ReelReview</div>'
         + tagline
-        + '</div>'
+        + '</div></div></header>'
     )
 
 
@@ -561,16 +562,16 @@ def main():
 
     has_selected_movie = bool(st.session_state.get("selected_movie"))
     show_intro = not has_selected_movie and not st.session_state.get("film_suche", "").strip()
+    render_logo(show_tagline=show_intro)
     navigation, settings = st.columns([5, 2])
     if not show_intro:
-        navigation.button("← Startseite", on_click=return_home)
+        navigation.button("Startseite", icon="←", on_click=return_home)
     settings.toggle(
         "Eigenes H5-Modell",
         key="use_custom_sentiment_model",
         help="Aus: DistilBERT. Ein: das mit good.txt und bad.txt trainierte Modell.",
     )
 
-    render_logo(show_tagline=show_intro)
     display_home(show_intro=show_intro)
 
 

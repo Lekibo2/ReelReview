@@ -1,10 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 128" fill="none" role="img" aria-labelledby="title desc">
-  <title id="title">Filmrolle, die sich abrollt</title>
-  <desc id="desc">Eine goldene Filmrolle mit einem Filmstreifen, der sich nach rechts entrollt.</desc>
-  <path d="M79 40c20-20 36-27 63-27h302v102H148c-29 0-47-17-69-28" fill="#251f18" stroke="#b88957" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M160 29h49v38h-49zm65 0h49v38h-49zm65 0h49v38h-49zm65 0h42v38h-42z" fill="#171512" stroke="#795c3b" stroke-width="1.5"/>
-  <path d="M144 18h17v7h-17zm39 0h17v7h-17zm40 0h17v7h-17zm40 0h17v7h-17zm40 0h17v7h-17zm40 0h17v7h-17zm40 0h17v7h-17zm40 0h17v7h-17zm40 0h12v7h-12zM144 103h17v7h-17zm39 0h17v7h-17zm40 0h17v7h-17zm40 0h17v7h-17zm40 0h17v7h-17zm40 0h17v7h-17zm40 0h17v7h-17zm40 0h17v7h-17zm40 0h12v7h-12z" fill="#d7ac75"/>
-  <circle cx="68" cy="64" r="51" fill="#b88957" stroke="#e4c294" stroke-width="2"/>
-  <circle cx="68" cy="64" r="13" fill="#1b1814" stroke="#ead0a7" stroke-width="2"/>
-  <path d="M68 51V23m11 34 24-14m-24 43 24 14M68 77v28M57 86l-24 14M57 57 33 43" stroke="#30271d" stroke-width="5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 84" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Aufrollende Filmrolle</title>
+  <desc id="desc">Eine goldene Filmrolle mit einem sich nach rechts abrollenden Filmstreifen.</desc>
+  <defs>
+    <linearGradient id="reelGold" x1="15" y1="8" x2="70" y2="72" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E8C99B"/>
+      <stop offset="1" stop-color="#B87945"/>
+    </linearGradient>
+    <linearGradient id="stripGold" x1="76" y1="18" x2="235" y2="68" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D7AC75"/>
+      <stop offset="1" stop-color="#B87945"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M74 22c20-10 39-11 58-4l91 33c12 4 18 12 18 23v2H126c-17 0-32-7-42-18l-10-11Z" fill="#211B16" stroke="#8C6745" stroke-width="1.5"/>
+  <path d="M107 27h26v18h-26zm36 10h26v18h-26zm36 10h26v18h-26zm35 12h19v15h-19z" fill="#151311" stroke="#9B7048" stroke-width="1.2"/>
+  <path d="M100 23h10v6h-10zm21 3h10v6h-10zm21 6h10v6h-10zm21 6h10v6h-10zm21 7h10v6h-10zm21 7h10v6h-10zm20 7h7v6h-7M100 63h10v6h-10zm21 5h10v6h-10zm21 6h10v4h-10zm21 1h10v4h-10zm21 0h10v4h-10zm21 0h10v4h-10z" fill="#D7AC75"/>
+
+  <circle cx="43" cy="42" r="32" fill="url(#reelGold)" stroke="#F0D8B0" stroke-width="1.5"/>
+  <circle cx="43" cy="42" r="8" fill="#191613" stroke="#F0D8B0" stroke-width="1.5"/>
+  <g fill="#2A2119">
+    <circle cx="43" cy="21" r="5"/>
+    <circle cx="61" cy="32" r="5"/>
+    <circle cx="58" cy="54" r="5"/>
+    <circle cx="28" cy="59" r="5"/>
+    <circle cx="24" cy="35" r="5"/>
+  </g>
+  <path d="M43 10v12M71 42H59M43 74V62M15 42h12" stroke="#8B633E" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M76 42c5 0 9 4 9 9s-4 9-9 9" stroke="#E2BC86" stroke-width="2" stroke-linecap="round"/>
 </svg>
