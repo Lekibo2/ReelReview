@@ -7,6 +7,7 @@ bereitstellt.
 """
 
 import os
+import base64
 from html import escape
 import streamlit as st
 import torch
@@ -323,12 +324,13 @@ def render_logo(show_tagline: bool = True):
     """Render the masthead and optionally show its home-page tagline."""
     logo_path = os.path.join(STATIC_DIR, "film-reel.svg")
     with open(logo_path, "r", encoding="utf-8") as logo_file:
-        logo_svg = logo_file.read()
+        logo_data = base64.b64encode(logo_file.read().encode("utf-8")).decode("ascii")
+    logo_image = f'<img src="data:image/svg+xml;base64,{logo_data}" alt="" />'
     tagline = '<div class="masthead-tagline">Film-Meinungen &amp; Sentiment-Analyse</div>' if show_tagline else ""
     st.html(
         '<header class="masthead">'
         '<div class="brand-lockup">'
-        '<div class="brand-mark" aria-hidden="true">' + logo_svg + '</div>'
+        '<div class="brand-mark" aria-hidden="true">' + logo_image + '</div>'
         '<div class="brand-copy"><div class="masthead-logo">ReelReview</div>'
         + tagline
         + '</div></div></header>'
@@ -338,7 +340,7 @@ def render_logo(show_tagline: bool = True):
 def return_home():
     """Clear the selected film and search query to return to the start page."""
     st.session_state.pop("selected_movie", None)
-    st.session_state["film_suche"] = ""
+    st.session_state.pop("film_suche", None)
 
 
 def search_movie():
@@ -565,7 +567,7 @@ def main():
     render_logo(show_tagline=show_intro)
     navigation, settings = st.columns([5, 2])
     if not show_intro:
-        navigation.button("Startseite", icon="←", on_click=return_home)
+        navigation.button("←  Startseite", on_click=return_home)
     settings.toggle(
         "Eigenes H5-Modell",
         key="use_custom_sentiment_model",

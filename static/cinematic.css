@@ -1628,6 +1628,7 @@ hr { border-color: var(--line-bright) !important; }
 }
 
 .brand-mark svg { display: block; width: 100%; height: auto; }
+.brand-mark img { display: block; width: 100%; height: auto; }
 .brand-lockup:hover .brand-mark { transform: translateX(2px) rotate(-2deg); filter: drop-shadow(0 5px 10px rgba(215,172,117,.18)); }
 
 .brand-copy { display: flex; align-items: baseline; gap: 14px; }
@@ -1723,4 +1724,56 @@ hr { border-color: var(--line-bright) !important; }
   }
   .stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) [data-testid="stToggle"] { padding: 0 8px; }
   .stApp [data-testid="stHorizontalBlock"]:has([data-testid="stToggle"]) [data-testid="stToggle"] label { font-size: 9px; }
+}
+
+/* Streamlit versions expose st.toggle as either stToggle or stCheckbox. */
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stCheckbox"]) {
+  position: relative;
+  min-height: 52px;
+  margin: -70px 0 18px;
+  padding: 7px 0 7px 18px;
+  border: 0;
+  border-left: 1px solid var(--line-bright);
+  background: linear-gradient(90deg, transparent, rgba(29,26,22,.7));
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stCheckbox"]) > div:first-child { display: flex; justify-content: flex-end; }
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stCheckbox"]) [data-testid="stCheckbox"] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 34px;
+  padding: 0 12px;
+  background: rgba(29,26,22,.78);
+  border: 1px solid var(--line-bright);
+  border-radius: 999px;
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stCheckbox"]) [data-testid="stCheckbox"] label {
+  gap: 9px;
+  color: var(--ink-dim) !important;
+  font-size: 10px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stCheckbox"]) [data-testid="stCheckbox"] [role="switch"] {
+  width: 32px;
+  height: 18px;
+  border: 1px solid var(--line-bright);
+  background: var(--bg);
+}
+
+.stApp [data-testid="stHorizontalBlock"]:has([data-testid="stCheckbox"]) [data-testid="stCheckbox"] [role="switch"][aria-checked="true"] {
+  background: var(--gold-deep);
+  border-color: var(--gold);
+}
+
+@media (max-width: 700px) {
+  .stApp [data-testid="stHorizontalBlock"]:has([data-testid="stCheckbox"]) {
+    min-height: 44px;
+    margin: -56px 0 12px;
+    padding: 4px 0 4px 8px;
+  }
+  .stApp [data-testid="stHorizontalBlock"]:has([data-testid="stCheckbox"]) [data-testid="stCheckbox"] { padding: 0 8px; }
 }
